@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import static com.pedropathing.ivy.Scheduler.schedule;
+
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -53,6 +55,7 @@ public class MainTeleOpV4 extends OpMode {
         alliance = OpModeStorage.isRedAlliance ? Alliance.RED : Alliance.BLUE;
         shooter.setAlliance(alliance == Alliance.RED);
         headingOffset = follower.pose().heading();
+        schedule (shooter.periodic());
     }
 
     @Override
@@ -122,7 +125,7 @@ public class MainTeleOpV4 extends OpMode {
 
         // Right bumper shoots one ball, only when aimed and at speed
         if (gamepad2.right_bumper && !rightBumper2Last && shooter.isAimed() && shooter.isAtSpeed()) {
-            Scheduler.schedule(shooter.shootBall());
+            schedule(shooter.shootBall());
         }
         rightBumper2Last = gamepad2.right_bumper;
 
@@ -148,6 +151,7 @@ public class MainTeleOpV4 extends OpMode {
         telemetry.addData("Tag tx raw / filtered",
                 String.format("%.2f / %.2f", shooter.getRawTx(), shooter.getFilteredTx()));
         telemetry.addData("Shot distance (in)", shooter.shotDistance(follower.pose()));
+        telemetry.addData("Flywheel Power", shooter.getPower());
         telemetry.update();
     }
 }

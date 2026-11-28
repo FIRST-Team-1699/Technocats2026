@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import static com.pedropathing.api.Paths.*;
@@ -118,9 +119,9 @@ public class PedroIvyLimelightAutoV7 extends OpMode {
 
         // Step 3: spin up, shoot all balls, spin down (shared shot functions)
         Command shoot = sequential(
-                shooter.turnFlywheelOn(),
+                Commands.instant(shooter::turnFlywheelOn),
                 shooter.shootAll(BALL_COUNT),
-                shooter.turnFlywheelOff()
+                Commands.instant(shooter::turnFlywheelOff)
         );
 
         // Step 4: curve around the hive to the park end point

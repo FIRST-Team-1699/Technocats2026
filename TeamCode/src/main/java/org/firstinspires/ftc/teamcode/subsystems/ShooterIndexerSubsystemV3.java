@@ -10,9 +10,12 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 /**
  * Shared shooter logic for TeleOp and Auto.
@@ -33,10 +36,10 @@ public class ShooterIndexerSubsystemV3 {
     private static final int SPIN_UP_TIMEOUT_MS = 2000;
 	
 	// Flywheel speed pidf tuning
-	private static final double P_COEF = 2.0;
+	private static final double P_COEF = 0.002;
     private static final double I_COEF = 0.0;
     private static final double D_COEF = 0.0;
-    private static final double F_COEF = 15.75;
+    private static final double F_COEF = .0004;
 
     // Indexer timing per ball
     private static final double FEED_POWER = 1.0;
@@ -76,10 +79,10 @@ public class ShooterIndexerSubsystemV3 {
         this.vision = vision;
         flywheel = hardwareMap.get(DcMotorEx.class, "Flywheel");
         indexer = hardwareMap.get(CRServo.class, "Indexer");
-        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // required for setVelocity
+        //flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // required for setVelocity
 		 // Velocity PIDF. Starting values only; tune on the robot.
         // F is feedforward and should do most of the work. Check the coefficient scale for your SDK.
-        flywheel.setVelocityPIDFCoefficients(P_COEF, I_COEF, D_COEF, F_COEF);
+        //flywheel.setVelocityPIDFCoefficients(P_COEF, I_COEF, D_COEF, F_COEF);
     }
 
     // ==========================================
@@ -145,8 +148,10 @@ public class ShooterIndexerSubsystemV3 {
             double d = shotDistance(pose);
             //targetSpeed = Double.isNaN(d) ? FALLBACK_SPEED_TPS : speedForDistance(d);
             targetSpeed = FALLBACK_SPEED_TPS;
+
         } else {
             targetSpeed = 0.0;
+
         }
         flywheel.setVelocity(targetSpeed);
     }
@@ -163,8 +168,13 @@ public class ShooterIndexerSubsystemV3 {
         return flywheelOn && Math.abs(getActualSpeed() - targetSpeed) <= SPEED_TOLERANCE_TPS;
     }
     private void setVelocity(double velocity){
-        flywheel.setVelocity(velocity);
+        //flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        if (Math.abs(velocity) > 0)
+            flywheel.setPower(P_COEF * (velocity - flywheel.getVelocity()) + F_COEF * velocity);
+        else
+            flywheel.setPower(0);
     }
+
 
 
     // ==========================================
@@ -227,6 +237,9 @@ public class ShooterIndexerSubsystemV3 {
 
     public double getRawTx() {
         return vision.averageTx(tags);
+    }
+    public double getPower(){
+        return flywheel.getPower();
     }
 
     /**
@@ -322,8 +335,10 @@ public class ShooterIndexerSubsystemV3 {
         return infinite(() -> {
             if (flywheelOn){
                 targetSpeed = FALLBACK_SPEED_TPS;
+
             }else {
                 targetSpeed = 0.0;
+
             }
             setVelocity(targetSpeed);
         });

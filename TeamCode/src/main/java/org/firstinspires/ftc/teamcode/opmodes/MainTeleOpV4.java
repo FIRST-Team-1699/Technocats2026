@@ -112,13 +112,13 @@ public class MainTeleOpV4 extends OpMode {
         // GAMEPAD 2: SHOOTER
         // ==========================================
         // Circle toggles the flywheel
-        if (gamepad2.circle && !cross2Last) {
-            shooter.setFlywheelOn(!shooter.isFlywheelOn());
-        }
-        cross2Last = gamepad2.circle;
-
+        //if (gamepad2.circle && !cross2Last) {
+        //    shooter.setFlywheelOn(!shooter.isFlywheelOn());
+        //}
+        //cross2Last = gamepad2.circle;
+        if (gamepad2.circleWasPressed()) shooter.toggleFlywheel();
         // Sets the flywheel speed from the current distance every loop
-        shooter.update(follower.pose());
+        //shooter.update(follower.pose());
 
         // Right bumper shoots one ball, only when aimed and at speed
         if (gamepad2.right_bumper && !rightBumper2Last && shooter.isAimed() && shooter.isAtSpeed()) {

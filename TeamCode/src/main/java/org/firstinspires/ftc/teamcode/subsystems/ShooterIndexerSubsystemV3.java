@@ -131,8 +131,8 @@ public class ShooterIndexerSubsystemV3 {
     // FLYWHEEL
     // ==========================================
 
-    public void setFlywheelOn(boolean on) {
-        flywheelOn = on;
+    public void setFlywheelOn(boolean flywheelOn) {
+        this.flywheelOn = flywheelOn;
     }
 
     public boolean isFlywheelOn() {
@@ -143,7 +143,8 @@ public class ShooterIndexerSubsystemV3 {
     public void update(Pose pose) {
         if (flywheelOn) {
             double d = shotDistance(pose);
-            targetSpeed = Double.isNaN(d) ? FALLBACK_SPEED_TPS : speedForDistance(d);
+            //targetSpeed = Double.isNaN(d) ? FALLBACK_SPEED_TPS : speedForDistance(d);
+            targetSpeed = FALLBACK_SPEED_TPS;
         } else {
             targetSpeed = 0.0;
         }
@@ -161,6 +162,10 @@ public class ShooterIndexerSubsystemV3 {
     public boolean isAtSpeed() {
         return flywheelOn && Math.abs(getActualSpeed() - targetSpeed) <= SPEED_TOLERANCE_TPS;
     }
+    private void setVelocity(double velocity){
+        flywheel.setVelocity(velocity);
+    }
+
 
     // ==========================================
     // ALIGN
@@ -285,12 +290,18 @@ public class ShooterIndexerSubsystemV3 {
         return all;
     }
 
-    public Command turnFlywheelOn() {
-        return instant(() -> setFlywheelOn(true));
+    public void turnFlywheelOn() {
+        flywheelOn = true;
     }
 
-    public Command turnFlywheelOff() {
-        return instant(() -> setFlywheelOn(false));
+    public void turnFlywheelOff() {
+        flywheelOn = false;
+    }
+
+    public void toggleFlywheel(){
+        flywheelOn = !flywheelOn;
+        if (flywheelOn) turnFlywheelOn();
+        else turnFlywheelOff();
     }
 
     private Command feedStart() {
@@ -305,6 +316,17 @@ public class ShooterIndexerSubsystemV3 {
                 .setStart(() -> indexer.setPower(0.0))
                 .setDone(() -> true)
                 .requiring(indexer);
+    }
+
+    public Command periodic() {
+        return infinite(() -> {
+            if (flywheelOn){
+                targetSpeed = FALLBACK_SPEED_TPS;
+            }else {
+                targetSpeed = 0.0;
+            }
+            setVelocity(targetSpeed);
+        });
     }
 
     // ==========================================

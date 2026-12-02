@@ -31,7 +31,7 @@ public class ShooterIndexerSubsystemV3 {
     // Flywheel speed in encoder ticks per second. Placeholders until calibrated on the field.
     private static final double[] DIST_IN = {20, 30, 40, 50};
     private static final double[] SPEED_TPS = {1460, 1460, 1460, 1460};
-    private static final double FALLBACK_SPEED_TPS = 1475;
+    private static final double FALLBACK_SPEED_TPS = 1350;
     private static final double SPEED_TOLERANCE_TPS = 50;
     private static final int SPIN_UP_TIMEOUT_MS = 2000;
 	

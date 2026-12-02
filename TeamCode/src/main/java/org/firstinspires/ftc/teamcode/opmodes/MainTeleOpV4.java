@@ -124,10 +124,12 @@ public class MainTeleOpV4 extends OpMode {
         //shooter.update(follower.pose());
 
         // Right bumper shoots one ball, only when aimed and at speed
-        if (gamepad2.right_bumper && !rightBumper2Last && shooter.isAimed() && shooter.isAtSpeed()) {
+        if (gamepad2.rightBumperWasPressed()
+                && (shooter.isAimed() || gamepad2.triangle)
+                && shooter.isAtSpeed()) {
             schedule(shooter.shootBall());
         }
-        rightBumper2Last = gamepad2.right_bumper;
+       // rightBumper2Last = gamepad2.right_bumper;
 
         // ==========================================
         // PERSISTENT PROCESSING ENGINE
